@@ -69,6 +69,14 @@ test('the calibration follows the owner\'s measurements of the shipping labels a
   const fixed = evaluate(narrow, { left: 5.4, right: 4.45, top: 5, bottom: 5 });
   assert.deepEqual(fixed, { scale: 1, scaleY: 1, offset: { x: -0.45, y: 0 }, margins: { left: 4.6, right: 3.7, top: 1, bottom: 1 } });
   assert.match(String(evaluate(small, { left: 2, right: 2, top: 5, bottom: 5 }).invalid), /true/);
+  // An added roll gets the wider page too: on a page as wide as the label, S0929120 (25.4 x 25.4 mm) printed at 86 %.
+  // A wide roll and a printer with a narrow head keep the roll's own page.
+  const square = customMedia({ sku: 'S0929120', widthMm: 25.4, heightMm: 25.4, status: 'testing' });
+  assert.deepEqual([printPage(square).key, printPage(square).dx, printPage(square).custom], ['custom_28.93x25.4mm_28.93x25.4mm', 0, true]);
+  assert.equal(printPage(square, { wideHead: false }).key, square.key);
+  assert.equal(printPage(customMedia({ sku: 'S0700003', widthMm: 100, heightMm: 50, status: 'testing' })).key, 'custom_100x50mm_100x50mm');
+  // The owner's reading on the label-wide page stays a reading to measure again.
+  assert.equal(evaluate(square, { top: 5, right: 5.5, bottom: 7.2, left: 6.7 }).invalid, true);
 });
 
 test('a new roll prints only its test label until its test print is approved', async t => {
@@ -92,7 +100,8 @@ test('a new roll prints only its test label until its test print is approved', a
   assert.throws(() => approve(service, key, randomUUID(), distances), /Print the test label/);
 
   const job = await testPrint(service);
-  assert.deepEqual([job.kind, job.mediaKey, job.state, job.printMedia], ['calibration', key, 'submitted', undefined]);
+  // An added roll prints on a page 10 pt wider than the label, as the built-in rolls do.
+  assert.deepEqual([job.kind, job.mediaKey, job.state, job.printMedia], ['calibration', key, 'submitted', 'custom_43.53x30mm_43.53x30mm']);
   assert.throws(() => approve(service, key, job.id, { ...distances, top: 40 }), /0-30 mm/);
   assert.throws(() => approve(service, key, job.id, { ...distances, left: 1, right: 1 }), /scale of 127 %/);
   const approved = approve(service, key, job.id, distances);
@@ -105,7 +114,7 @@ test('a new roll prints only its test label until its test print is approved', a
   // Labels on the roll are now drawn 1.5 mm to the left and 2 mm higher, so they land in place.
   const p = await service.preview({ test: true }, 'storagesystem');
   assert.equal(p.printable, true);
-  assert.deepEqual([p.layout.print.dx, p.layout.print.dy, p.layout.print.key], [-4.25, -5.67, key]);
+  assert.deepEqual([p.layout.print.dx, p.layout.print.dy, p.layout.print.key], [-4.25, -5.67, 'custom_43.53x30mm_43.53x30mm']);
   // The name and article may change later; the approval stays.
   update(service, c => { c.rolls[0].name = 'Renamed'; });
   assert.equal(service.config().rolls[0].status, 'approved');

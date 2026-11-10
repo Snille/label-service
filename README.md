@@ -2,7 +2,7 @@
 
 A small LAN print service for DYMO LabelWriter printers. It is the **only** program that talks to the printers. Other systems send label content to its HTTP API; the service lays the label out from a template, shows a preview, and submits exactly one copy through CUPS. Label Studio (a separate web app) designs the templates.
 
-Status: `VERSION` 0.16.0, in daily use with a LabelWriter 5XL together with [Label Studio](https://github.com/Snille/label-studio) 0.13.1. What changed in each version is in the [history](docs/HISTORY.md).
+Status: `VERSION` 0.16.1, in daily use with a LabelWriter 5XL together with [Label Studio](https://github.com/Snille/label-studio) 0.13.1. What changed in each version is in the [history](docs/HISTORY.md).
 
 What it does, in short:
 

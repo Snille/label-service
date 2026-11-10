@@ -1,5 +1,10 @@
 # History
 
+## 0.16.1 - 2026-11-10
+
+- A roll added on the admin page now prints on a page 10 pt wider than the label, drawn from its left edge, as the built-in rolls have since 0.15.2. On a page exactly as wide as the label the 5XL shrank the test print of S0929120 (25.4 x 25.4 mm) to 86 % in both directions, and the approval refused the reading as a measuring error. Rolls wider than 62 mm and printers with a narrow head keep the roll's own page.
+- A roll approved on the old page keeps its calibration. If its labels print a little off, print its test label again.
+
 ## Unreleased - 2026-11-01
 
 Preparing the repository to become public. No change to the service.

@@ -29,8 +29,11 @@ const namedSizes = [[36, 135.12], [54, 144], [56.4, 247.44], [62.4, 418.56], [64
   [175.44, 291.6], [252, 76.56], [288, 166.56], [295.92, 451.92]];
 const clear = (w, h) => namedSizes.every(([nw, nh]) => Math.abs(w - nw) > 9 || Math.abs(h - nh) > 9);
 export const paddedWidth = (widthPt, heightPt) => { for (let pad = 10; ; pad += 2) if (clear(widthPt + pad, heightPt)) return widthPt + pad; };
+// A roll added on the admin page gets the wider page too: on a page exactly as wide as the label the 5XL shrank
+// S0929120 (25.4 x 25.4 mm) to 86 % both ways. Wide rolls (over 62 mm) keep their own page, as the shipping labels do.
 export function printPage(media, { wideHead = true } = {}) {
-  const labelWidthPt = media.widthPt, heightPt = media.heightPt, named = !media.key.startsWith('custom_'), padded = named && wideHead && !media.maxDots;
+  const labelWidthPt = media.widthPt, heightPt = media.heightPt, named = !media.key.startsWith('custom_');
+  const padded = (named || (media.custom && !media.wide)) && wideHead && !media.maxDots;
   const widthPt = media.maxDots ? media.maxDots * 72 / dpi : padded ? paddedWidth(labelWidthPt, heightPt) : labelWidthPt;
   const widthMm = fixed(ptToMm(widthPt)), heightMm = fixed(ptToMm(heightPt));
   const custom = !named || padded || Boolean(media.maxDots);
