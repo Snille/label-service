@@ -2,6 +2,7 @@
 
 ## Unreleased - 2026-12-01
 
+- The Portainer stack follows `latest` for all three images (cups, api and Label Studio), so redeploying with re-pull takes the newest release. A stack variable can still pin a version. A test keeps it so.
 - README: new screenshots of the admin page and of Label Studio's editor in the WebUI Kit's look, from a local test stack without a printer. No change to the service.
 
 ## 0.17.0 - 2026-12-01

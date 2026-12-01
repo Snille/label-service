@@ -200,13 +200,13 @@ Built-in formats: S0722540 (57 × 32 mm), S0722550 (19 × 51 mm), S0722520 (25 �
 
 ## Portainer
 
-Published images (Docker Hub, `linux/amd64`): `mrsnille/label-service` and `mrsnille/label-service-cups`, tagged with the version and `latest`. Deploy [compose.portainer.yaml](compose.portainer.yaml) as a stack (Portainer, or `docker compose` with the variables in an `.env` file); it holds `cups`, `api` and Label Studio (`studio`, port 3231, image `mrsnille/label-studio`) and uses the current release tags by default. Set these stack variables:
+Published images (Docker Hub, `linux/amd64`): `mrsnille/label-service` and `mrsnille/label-service-cups`, tagged with the version and `latest`. Deploy [compose.portainer.yaml](compose.portainer.yaml) as a stack (Portainer, or `docker compose` with the variables in an `.env` file); it holds `cups`, `api` and Label Studio (`studio`, port 3231, image `mrsnille/label-studio`) and follows the `latest` tag of each image, so re-pulling the stack takes the newest release. Set these stack variables:
 
 - `LABEL_ADMIN_KEY` and `LABEL_CLIENT_KEYS`: long random keys, one client key per calling system (for example `studio=<key>,storagesystem=<key>`). Optional `LABEL_CLIENT_ROLES`, for Label Studio `studio=designer`.
 - `PRINTER_HOST`: the printer's LAN address. Optional `PRINTER_MODEL` (default `lw5xl`) and `PRINTER_NAME`.
-- Optional: `LABEL_BIND`, `LABEL_PORT`, `STUDIO_BIND`, `STUDIO_PORT`, `CUPS_QUEUE`, `LABEL_ALLOWED_ORIGINS`, `TZ`, or `LABEL_API_IMAGE` / `LABEL_CUPS_IMAGE` / `LABEL_STUDIO_IMAGE` to pin a digest. Without Label Studio, remove the `studio` service.
+- Optional: `LABEL_BIND`, `LABEL_PORT`, `STUDIO_BIND`, `STUDIO_PORT`, `CUPS_QUEUE`, `LABEL_ALLOWED_ORIGINS`, `TZ`, or `LABEL_API_IMAGE` / `LABEL_CUPS_IMAGE` / `LABEL_STUDIO_IMAGE` to pin a version tag or digest when needed. Without Label Studio, remove the `studio` service.
 
-Publish ports 3230 and 3231 on the LAN only. The service has no user accounts, only keys, and is not made for the internet. Keep the volumes on local storage. The `queues` volume (0.13.0) holds only the queue list of added printers; both images create its folder for the api user, so a new volume works whichever container starts first. To update, raise the image tags (or re-pull `latest`) and recreate the stack.
+Publish ports 3230 and 3231 on the LAN only. The service has no user accounts, only keys, and is not made for the internet. Keep the volumes on local storage. The `queues` volume (0.13.0) holds only the queue list of added printers; both images create its folder for the api user, so a new volume works whichever container starts first. To update, push the new images (with `latest`) and redeploy the stack with re-pull.
 
 Release: bump `VERSION`, add a history entry, run the checks, then build and push both images:
 
