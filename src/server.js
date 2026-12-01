@@ -1,6 +1,7 @@
 import { createServer } from 'node:http';
 import { createHash, timingSafeEqual } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
+import { extname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Store } from './store.js';
 import { PrintService } from './service.js';
@@ -9,7 +10,15 @@ import { InputError, clientName } from './validation.js';
 export const version = readFileSync(new URL('../VERSION', import.meta.url), 'utf8').trim();
 const digest = value => createHash('sha256').update(value).digest();
 const pages = { '/index.html': ['index.html', 'text/html; charset=utf-8'], '/admin.js': ['admin.js', 'text/javascript; charset=utf-8'], '/style.css': ['style.css', 'text/css; charset=utf-8'],
-  '/favicon.ico': ['favicon.ico', 'image/x-icon'], '/favicon-32.png': ['favicon-32.png', 'image/png'], '/apple-touch-icon.png': ['apple-touch-icon.png', 'image/png'] };
+  '/favicon.ico': ['favicon.ico', 'image/x-icon'], '/favicon.svg': ['favicon.svg', 'image/svg+xml'], '/apple-touch-icon.png': ['apple-touch-icon.png', 'image/png'] };
+// Snille's WebUI Kit (web/kit, copied in by the kit's tools/copy_kit.py): every file in it is served under /kit/.
+const kitTypes = { '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '': 'text/plain; charset=utf-8' };
+const kitRoot = fileURLToPath(new URL('../web/kit/', import.meta.url));
+for (const file of readdirSync(kitRoot, { recursive: true, withFileTypes: true }).filter(entry => entry.isFile())) {
+  const name = relative(kitRoot, join(file.parentPath, file.name)).split(sep).join('/');
+  const type = kitTypes[extname(name)];
+  if (type) pages[`/kit/${name}`] = [`kit/${name}`, type];
+}
 
 // LABEL_CLIENT_KEYS="storagesystem=<key>,homeassistant=<key>": one key per calling system, so each can be identified and revoked.
 // LABEL_CLIENT_ROLES="studio=designer,mcp=drafter": designers create and publish templates, drafters only save drafts.
@@ -71,7 +80,7 @@ export function createApp({ store, env = process.env, service } = {}) {
       if (page && method === 'GET') {
         // The admin page holds no data; it asks for the admin key and keeps it in the tab's memory only.
         res.writeHead(200, { 'content-type': page[1], 'cache-control': 'no-cache', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer',
-          'content-security-policy': "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'" });
+          'content-security-policy': "default-src 'self'; img-src 'self' data:; style-src 'self'; font-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'" });
         return res.end(readFileSync(new URL(`../web/${page[0]}`, import.meta.url)));
       }
       if (!path.startsWith('/api/v1/')) throw new InputError('Not found.', 404);

@@ -1,5 +1,15 @@
 # History
 
+## 0.17.0 - 2026-12-01
+
+The admin page uses Snille's WebUI Kit 0.4.2, like the owner's other web apps. No change to the API or to printing.
+
+- The kit is copied into `web/kit/` (stylesheet, theme switch, Lucide icons, fonts) and served from `/kit/`. The page's own `style.css` keeps only its layout; colours, buttons, fields, cards and tables come from the kit.
+- Dark by default, with a button for light; each browser keeps its choice. Before, the page followed the system setting.
+- New favicon: the kit's printer on the green plate (`favicon.ico`, `favicon.svg`, `apple-touch-icon.png`). `favicon-32.png` is gone.
+- The page's policy allows fonts from the service itself (`font-src 'self'`).
+- A test checks that the page loads the kit and that every icon it uses is in the kit.
+
 ## 0.16.1 - 2026-11-10
 
 - A roll added on the admin page now prints on a page 10 pt wider than the label, drawn from its left edge, as the built-in rolls have since 0.15.2. On a page exactly as wide as the label the 5XL shrank the test print of S0929120 (25.4 x 25.4 mm) to 86 % in both directions, and the approval refused the reading as a measuring error. Rolls wider than 62 mm and printers with a narrow head keep the roll's own page.

@@ -113,6 +113,8 @@ The environment sets the first settings. After an admin saves settings through t
 
 Open the service in a browser and enter the admin key. The page shows the CUPS queue of the chosen printer, reads the loaded roll (a known roll becomes the selected format at once) and shows the newest reading with the chip's raw answers, sets the selected format by hand for a printer that cannot read its roll, sets the batch limit, adds and removes rolls and prints and approves their test prints, adds and removes printers, and lists the newest five jobs (all on request). Rolls and Printers are folded until opened. Templates, the built-in labels included, are edited in Label Studio. The text sizes and directions saved per format before 0.16 stay in the settings: the built-in labels use them through `$titleSize` and the other format sizes. The key stays in the tab's memory only.
 
+The page uses Snille's WebUI Kit, a copy in `web/kit/` served from `/kit/`: dark by default with a button for light, Lucide icons and the shared look. To update it, run the kit's `python tools/copy_kit.py <this repository>/web`. `web/style.css` holds only the page's layout.
+
 ## API
 
 Send the key as `x-api-key: <key>` or `Authorization: Bearer <key>`. Bodies are JSON (max 256 KB; 3 MB for a picture upload). `?printer=<id>` picks a printer where noted; without it the default printer applies.
@@ -228,4 +230,4 @@ The Docker build runs the same tests, including the PDF and PNG conversion with 
 
 ## Licences
 
-label-service is under the [MIT License](LICENSE). The fonts in `fonts/` are Liberation (SIL Open Font License 1.1) and DejaVu (free licence); their licence files are next to them. The `cups` image downloads and builds DYMO's own Linux driver, which keeps its own licence. The npm dependencies `opentype.js` and `bwip-js` are MIT.
+label-service is under the [MIT License](LICENSE). The fonts in `fonts/` are Liberation (SIL Open Font License 1.1) and DejaVu (free licence); their licence files are next to them. The `cups` image downloads and builds DYMO's own Linux driver, which keeps its own licence. The npm dependencies `opentype.js` and `bwip-js` are MIT. `web/kit/` holds Lucide icons (ISC) and the Inter and JetBrains Mono fonts (SIL Open Font License 1.1), with their licence files.

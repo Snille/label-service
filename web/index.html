@@ -1,59 +1,70 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-skin="snille">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Label service</title>
-  <link rel="icon" href="favicon.ico" sizes="any">
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <script src="/kit/snille-theme.js"></script>
+  <link rel="stylesheet" href="/kit/snille.css">
   <link rel="stylesheet" href="style.css">
   <script type="module" src="admin.js"></script>
 </head>
 <body>
-  <header><h1>Label service</h1><span id="version" class="hint"></span></header>
+  <script src="/kit/icons.js"></script>
+  <header class="app-bar">
+    <svg class="lucide brand" aria-hidden="true"><use href="#lucide-printer"></use></svg>
+    <h1>Label <span>service</span></h1><span id="version" class="sub"></span>
+    <span class="grow"></span>
+    <button type="button" class="icon-btn theme-toggle" data-theme-toggle aria-label="Switch between dark and light" title="Switch between dark and light">
+      <svg class="lucide t-dark" aria-hidden="true"><use href="#lucide-sun"></use></svg>
+      <svg class="lucide t-light" aria-hidden="true"><use href="#lucide-moon"></use></svg>
+    </button>
+  </header>
   <main>
-    <form id="login" class="panel">
+    <form id="login" class="card">
       <label>Admin key<input id="key" type="password" autocomplete="off" required></label>
-      <button>Open</button>
-      <p class="hint">The key stays in this tab's memory only.</p>
+      <button><svg class="lucide inline" aria-hidden="true"><use href="#lucide-log-in"></use></svg>Open</button>
+      <p class="sub">The key stays in this tab's memory only.</p>
     </form>
 
     <div id="app" hidden>
-      <section class="panel">
+      <section class="card">
         <h2>Printer</h2>
         <label id="printer-choice" hidden>Printer<select id="printer"></select></label>
         <dl id="status"></dl>
-        <div class="actions"><button id="refresh" class="quiet">Check queue</button><button id="read-roll" class="quiet">Read loaded roll</button></div>
-        <p id="roll" class="hint"></p>
-        <button id="add-detected" class="quiet" hidden>Add this roll</button>
-        <p class="hint">Read the roll after every roll change, while nothing is printing. A known roll becomes the selected format at once. Reading briefly reserves the printer and releases it; no label is fed. Label Studio has the same button.</p>
+        <div class="actions"><button id="refresh" class="ghost"><svg class="lucide inline" aria-hidden="true"><use href="#lucide-refresh-cw"></use></svg>Check queue</button><button id="read-roll" class="ghost">Read loaded roll</button></div>
+        <p id="roll" class="sub"></p>
+        <button id="add-detected" class="ghost" hidden>Add this roll</button>
+        <p class="sub">Read the roll after every roll change, while nothing is printing. A known roll becomes the selected format at once. Reading briefly reserves the printer and releases it; no label is fed. Label Studio has the same button.</p>
         <details id="readings-box">
           <summary>Roll chip readings (raw)</summary>
-          <p class="hint">The newest reading, with the chip's whole answer in hex: 16 bytes per row, the offset first. The article number, the label size and the label count are decoded. The service keeps the last 20 readings.</p>
+          <p class="sub">The newest reading, with the chip's whole answer in hex: 16 bytes per row, the offset first. The article number, the label size and the label count are decoded. The service keeps the last 20 readings.</p>
           <div id="readings"></div>
         </details>
       </section>
 
-      <form id="settings" class="panel">
+      <form id="settings" class="card">
         <h2>Loaded roll and batch size</h2>
         <label>Selected format (the loaded roll)<select id="media"></select></label>
-        <p class="hint">Read loaded roll sets this. Choose it by hand only for a printer that cannot read its roll. Templates, text sizes and text direction are edited in Label Studio.</p>
+        <p class="sub">Read loaded roll sets this. Choose it by hand only for a printer that cannot read its roll. Templates, text sizes and text direction are edited in Label Studio.</p>
         <label>Most labels in one batch (applies to all printers)<input id="batch-limit" type="number" min="1" max="500" required></label>
-        <button>Save settings</button>
+        <button><svg class="lucide inline" aria-hidden="true"><use href="#lucide-save"></use></svg>Save settings</button>
       </form>
 
-      <details id="rolls-box" class="panel">
+      <details id="rolls-box" class="card">
         <summary><h2>Rolls</h2></summary>
-        <table><thead><tr><th>Roll</th><th>Article</th><th>Size</th><th>Status</th><th>Edges that do not print</th><th></th></tr></thead><tbody id="rolls"></tbody></table>
+        <table class="grid"><thead><tr><th>Roll</th><th>Article</th><th>Size</th><th>Status</th><th>Edges that do not print</th><th></th></tr></thead><tbody id="rolls"></tbody></table>
         <div id="roll-test" hidden>
           <h3 id="roll-test-title"></h3>
-          <p class="hint">A new roll prints nothing but its test label until you approve it (decisions B11 and B12); a built-in roll prints as usual while you measure it, and before approving you see which templates reach into the new margins. Load the roll in the printer, choose it as the loaded roll and print the test label. It has a frame of straight lines, each <span id="roll-mark">5</span> mm inside its edge. With a calliper, measure on each side, as the preview shows the label, from the edge of the label to the outer edge of its line. If the printer shrank the print, the next test print uses a narrower image and you measure once more; then the image is moved into place, and every edge keeps at least 1 mm.</p>
-          <div class="actions"><button id="roll-load" class="quiet">Use as the loaded roll of this printer</button><button id="roll-preview" class="quiet">Prepare test label</button><button id="roll-print" disabled>Print the test label</button></div>
+          <p class="sub">A new roll prints nothing but its test label until you approve it (decisions B11 and B12); a built-in roll prints as usual while you measure it, and before approving you see which templates reach into the new margins. Load the roll in the printer, choose it as the loaded roll and print the test label. It has a frame of straight lines, each <span id="roll-mark">5</span> mm inside its edge. With a calliper, measure on each side, as the preview shows the label, from the edge of the label to the outer edge of its line. If the printer shrank the print, the next test print uses a narrower image and you measure once more; then the image is moved into place, and every edge keeps at least 1 mm.</p>
+          <div class="actions"><button id="roll-load" class="ghost">Use as the loaded roll of this printer</button><button id="roll-preview" class="ghost">Prepare test label</button><button id="roll-print" disabled><svg class="lucide inline" aria-hidden="true"><use href="#lucide-printer"></use></svg>Print the test label</button></div>
           <figure id="roll-paper"></figure>
           <form id="roll-approve">
-            <p id="roll-job" class="hint"></p>
-            <div class="grid">
+            <p id="roll-job" class="sub"></p>
+            <div class="fields">
               <label>Top: edge to line (mm)<input id="distance-top" type="number" min="0" max="30" step="0.05" required></label>
               <label>Right: edge to line (mm)<input id="distance-right" type="number" min="0" max="30" step="0.05" required></label>
               <label>Bottom: edge to line (mm)<input id="distance-bottom" type="number" min="0" max="30" step="0.05" required></label>
@@ -65,43 +76,43 @@
         <form id="roll-add">
           <fieldset>
             <legend>Add a roll</legend>
-            <div class="grid">
-              <label>Article number (as the roll reports it)<input id="roll-sku" required pattern="S?[0-9]{7}" placeholder="S0722540"></label>
-              <label>Name (optional)<input id="roll-name" maxlength="60"></label>
+            <div class="fields">
+              <label>Article number (as the roll reports it)<input type="text" id="roll-sku" required pattern="S?[0-9]{7}" placeholder="S0722540"></label>
+              <label>Name (optional)<input type="text" id="roll-name" maxlength="60"></label>
               <label>Width across the print head (mm)<input id="roll-width" type="number" min="10" max="110" step="0.1" required></label>
               <label>Length (mm)<input id="roll-height" type="number" min="10" max="400" step="0.1" required></label>
             </div>
-            <p id="roll-from-chip" class="hint" hidden></p>
-            <p class="hint">Measure the label itself, not the backing. A roll wider than 62 mm prints only on the 5XL and 4XL.</p>
-            <button>Add roll</button>
+            <p id="roll-from-chip" class="sub" hidden></p>
+            <p class="sub">Measure the label itself, not the backing. A roll wider than 62 mm prints only on the 5XL and 4XL.</p>
+            <button><svg class="lucide inline" aria-hidden="true"><use href="#lucide-plus"></use></svg>Add roll</button>
           </fieldset>
         </form>
       </details>
 
-      <details class="panel">
+      <details class="card">
         <summary><h2>Printers</h2></summary>
-        <table><thead><tr><th>Printer</th><th>Model</th><th>Address</th><th>CUPS queue</th><th>Loaded roll</th><th></th></tr></thead><tbody id="printers"></tbody></table>
+        <table class="grid"><thead><tr><th>Printer</th><th>Model</th><th>Address</th><th>CUPS queue</th><th>Loaded roll</th><th></th></tr></thead><tbody id="printers"></tbody></table>
         <form id="printer-add">
           <fieldset>
             <legend>Add a printer</legend>
-            <div class="grid">
-              <label>Name<input id="printer-name" required maxlength="80"></label>
+            <div class="fields">
+              <label>Name<input type="text" id="printer-name" required maxlength="80"></label>
               <label>Model<select id="printer-model"></select></label>
               <label>Connection<select id="printer-connection"><option value="network">Network</option><option value="usb">USB</option></select></label>
-              <label id="printer-host-label">Network address (host or host:port)<input id="printer-host" placeholder="printer.example:9100"></label>
-              <label id="printer-usb-label" hidden>USB address (usb://...)<input id="printer-usb" placeholder="usb://DYMO/LabelWriter%20450?serial=..."></label>
+              <label id="printer-host-label">Network address (host or host:port)<input type="text" id="printer-host" placeholder="printer.example:9100"></label>
+              <label id="printer-usb-label" hidden>USB address (usb://...)<input type="text" id="printer-usb" placeholder="usb://DYMO/LabelWriter%20450?serial=..."></label>
             </div>
-            <label id="printer-reader-label"><span><input id="printer-reader" type="checkbox" checked> Read its loaded roll (5XL and 550 models on the network)</span></label>
-            <p id="printer-queues" class="hint">The cups container creates the printer's queue within a few seconds of saving. A USB printer must also be passed into the cups container.</p>
-            <button>Add printer</button>
+            <label id="printer-reader-label" class="check"><input id="printer-reader" type="checkbox" checked> Read its loaded roll (5XL and 550 models on the network)</label>
+            <p id="printer-queues" class="sub">The cups container creates the printer's queue within a few seconds of saving. A USB printer must also be passed into the cups container.</p>
+            <button><svg class="lucide inline" aria-hidden="true"><use href="#lucide-plus"></use></svg>Add printer</button>
           </fieldset>
         </form>
       </details>
 
-      <section class="panel">
+      <section class="card">
         <h2>Recent print jobs</h2>
-        <table><thead><tr><th>Time</th><th>Client</th><th>Type</th><th>Printer</th><th>Format</th><th>State</th><th>CUPS</th></tr></thead><tbody id="jobs"></tbody></table>
-        <button id="all-jobs" class="quiet" hidden></button>
+        <table class="grid"><thead><tr><th>Time</th><th>Client</th><th>Type</th><th>Printer</th><th>Format</th><th>State</th><th>CUPS</th></tr></thead><tbody id="jobs"></tbody></table>
+        <button id="all-jobs" class="ghost" hidden></button>
       </section>
     </div>
     <p id="message" role="status" aria-live="polite"></p>

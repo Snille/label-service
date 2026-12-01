@@ -7,7 +7,7 @@ let testing = '', rollPreview = null, rollRequestId = null, journal = [];
 const uuid = () => { const b = crypto.getRandomValues(new Uint8Array(16)); b[6] = b[6] & 15 | 64; b[8] = b[8] & 63 | 128;
   const h = [...b].map(x => x.toString(16).padStart(2, '0')).join(''); return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`; };
 const cell = (row, value) => { const td = document.createElement('td'); if (value instanceof Node) td.append(value); else td.textContent = value; row.append(td); return td; };
-const button = (label, action) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'quiet'; b.textContent = label; b.addEventListener('click', () => run(action)); return b; };
+const button = (label, action) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ghost small'; b.textContent = label; b.addEventListener('click', () => run(action)); return b; };
 const actions = (...buttons) => { const span = document.createElement('span'); span.className = 'actions'; span.append(...buttons); return span; };
 const sizeOf = p => `${p.widthMm} × ${p.heightMm} mm`;
 const marginsOf = p => p.margins ? `top ${p.margins.top}, right ${p.margins.right}, bottom ${p.margins.bottom}, left ${p.margins.left} mm${p.maxDots ? ` · image at most ${(p.maxDots * 25.4 / 300).toFixed(1)} mm wide` : ''}`
@@ -137,7 +137,7 @@ function reading(r) {
 // The newest reading is shown; the older ones stay folded away.
 async function readings() {
   const { readings } = await api('/roll/readings');
-  if (!readings.length) return $('readings').replaceChildren(Object.assign(document.createElement('p'), { className: 'hint', textContent: 'No readings yet. Read the loaded roll above.' }));
+  if (!readings.length) return $('readings').replaceChildren(Object.assign(document.createElement('p'), { className: 'sub', textContent: 'No readings yet. Read the loaded roll above.' }));
   const [newest, ...older] = readings, rest = document.createElement('details'), summary = document.createElement('summary');
   summary.textContent = `Older readings (${older.length})`; rest.append(summary, ...older.map(reading));
   $('readings').replaceChildren(reading(newest), ...(older.length ? [rest] : []));
