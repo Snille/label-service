@@ -1,5 +1,9 @@
 # History
 
+## Unreleased - 2026-12-01
+
+- README: new screenshots of the admin page and of Label Studio's editor in the WebUI Kit's look, from a local test stack without a printer. No change to the service.
+
 ## 0.17.0 - 2026-12-01
 
 The admin page uses Snille's WebUI Kit 0.4.2, like the owner's other web apps. No change to the API or to printing.
